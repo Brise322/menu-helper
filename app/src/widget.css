@@ -189,9 +189,12 @@ body.full #list { max-height: none; }
 .card-top button { color: var(--accent); font-size: 15px; font-weight: 600; padding: 4px 0; }
 .card-top span { color: var(--muted); font-size: 13px; }
 
-/* 给服务员看的卡片：与下方确认清单明显分开 */
-.waiter {
-  margin: 8px 0 28px; padding: 28px 22px 24px; border-radius: 20px;
+/* 给服务员看的卡片：问候语、菜品清单各一块，与下方确认清单明显分开 */
+.waiter { margin: 8px 0 28px; display: flex; flex-direction: column; gap: 12px; }
+
+/* 问候小卡：当地语言的一句话 */
+.w-greeting {
+  padding: 22px 22px 20px; border-radius: 20px;
   background: var(--card); border: 2px solid var(--card-edge); box-shadow: var(--shadow);
 }
 .w-open { font-size: 23px; font-weight: 700; line-height: 1.3; }
@@ -200,9 +203,23 @@ body.full #list { max-height: none; }
   margin-top: 14px; padding: 10px 12px; border-radius: 12px;
   background: rgba(192, 54, 44, 0.08); color: var(--warn); font-weight: 700; font-size: 17px;
 }
-.w-items { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--card-edge); }
-.w-item { font-size: 21px; font-weight: 700; padding: 7px 0; line-height: 1.3; }
-.w-sub { font-size: 16.5px; font-weight: 500; padding: 0 0 4px 22px; }
+
+/* 菜品清单卡：逐项对齐，数量靠右 */
+.w-list {
+  padding: 6px 20px 14px; border-radius: 20px;
+  background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.w-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 14px 0 6px; font-size: 21px; font-weight: 700; line-height: 1.3;
+}
+.w-item:not(:first-child) { margin-top: 6px; border-top: 1px solid var(--line); }
+.w-name { min-width: 0; }
+.w-qty { flex: none; color: var(--accent); font-size: 19px; font-variant-numeric: tabular-nums; }
+.w-sub {
+  font-size: 16.5px; font-weight: 500; line-height: 1.4;
+  padding: 2px 0 2px 14px; border-left: 2px solid var(--card-edge); margin: 4px 0 2px 2px;
+}
 
 /* 用户自己看的确认清单 */
 .confirm { padding-top: 4px; font-size: 13.5px; }

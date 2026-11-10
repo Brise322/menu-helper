@@ -531,15 +531,16 @@ function renderCard() {
 function orderCardHtml(lines) {
   const card = menu.card || {};
   const isAddOn = round > 0;
-  let html = `<div class="w-open">${escapeHtml(isAddOn ? card.add : card.opening)}</div>`;
+  let html = `<div class="w-greeting"><div class="w-open">${escapeHtml(isAddOn ? card.add : card.opening)}</div>`;
   if (card.english) html += `<div class="w-en">${escapeHtml(isAddOn ? T.addEnglish : card.english)}</div>`;
   if (card.allergy) html += `<div class="w-allergy">${escapeHtml(card.allergy)}</div>`;
+  html += `</div>`;
 
-  html += `<div class="w-items">`;
+  html += `<div class="w-list">`;
   for (const line of lines) {
     const item = itemsByNumber.get(line.n);
     const code = item.code ? `No.${escapeHtml(item.code)} ` : "";
-    html += `<div class="w-item">・${code}${escapeHtml(item.original)} ×${line.qty}</div>`;
+    html += `<div class="w-item"><span class="w-name">${code}${escapeHtml(item.original)}</span><span class="w-qty">×${line.qty}</span></div>`;
     for (const pick of picksOf(line, item)) html += `<div class="w-sub">${escapeHtml(pick.local)}</div>`;
     if (item.ask) html += `<div class="w-sub">${escapeHtml(item.ask)}</div>`;
   }
@@ -547,7 +548,7 @@ function orderCardHtml(lines) {
 }
 
 function billCardHtml() {
-  return `<div class="w-open">${escapeHtml(menu.card?.bill)}</div>`;
+  return `<div class="w-greeting"><div class="w-open">${escapeHtml(menu.card?.bill)}</div></div>`;
 }
 
 function confirmTableHtml(lines, t) {
