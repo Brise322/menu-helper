@@ -31,11 +31,6 @@
           "I'm allergic to peanuts. What on this menu is safe?",
           "What are the must-try dishes here?"
         ],
-        "screenshots": [
-          "./assets/menu.png",
-          "./assets/allergy.png",
-          "./assets/recommendations.png"
-        ],
         "brandColor": "#E8553E",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.svg",
