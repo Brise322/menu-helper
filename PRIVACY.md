@@ -2,7 +2,7 @@
 
 Effective: 2026-10-27
 
-Menu Helper is an open-source project by Brise322 (https://github.com/Brise322/menu-helper).
+Menu Helper is an open-source project by XIN XU, whose GitHub username is Brise322 (https://github.com/Brise322/menu-helper).
 
 ## What the server receives
 When ChatGPT shows a menu, it sends the `show_menu` tool call to `menu-helper.brise322.workers.dev`. The call contains the menu as read by ChatGPT: restaurant name, currency, dish names, descriptions, prices, common requests, and waiter-card sentences. If you mention an allergy, the allergy sentence for the waiter card is included.
