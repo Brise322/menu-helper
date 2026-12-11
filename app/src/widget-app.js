@@ -427,6 +427,7 @@ function renderList() {
     html += `<div class="notes" style="padding:10px 14px">${menu.notes.map(escapeHtml).join("<br>")}</div>`;
   }
   $("list").innerHTML = html;
+  bumpN = null;
 }
 
 function itemRow(item) {
@@ -444,7 +445,7 @@ function itemRow(item) {
       ${needsPick ? `<div class="need">${T.pick}: ${item.options.map((o) => escapeHtml(o.label)).join(" / ")}</div>` : choiceHint(item)}
     </div>
     <div class="step">
-      ${qty ? `<button data-sub="${item.n}" aria-label="−">−</button><span class="q">${qty}</span>` : ""}
+      ${qty ? `<button data-sub="${item.n}" aria-label="−">−</button><span class="q${bumpN === item.n ? " bump" : ""}">${qty}</span>` : ""}
       <button class="plus" data-add="${item.n}" aria-label="+">+</button>
     </div>
   </div>`;
@@ -508,8 +509,9 @@ function optionsPanel(item) {
 function renderBar() {
   const t = totals(cart);
   $("sum").innerHTML = t.count
-    ? `${T.selected} ${t.count} · ${T.total} <b>${formatMoney(t.sum)}</b>${t.unknown ? " +?" : ""}`
+    ? `${T.selected} ${t.count} · ${T.total} <b class="${lastSum !== null && lastSum !== t.sum ? "tick" : ""}">${formatMoney(t.sum)}</b>${t.unknown ? " +?" : ""}`
     : `<span style="color:var(--muted)">${T.none}</span>`;
+  lastSum = t.sum;
   $("cardBtn").textContent = T.card;
   $("cardBtn").disabled = !t.count;
   const clear = $("clearBtn");
@@ -573,7 +575,11 @@ function confirmTableHtml(lines, t) {
 
 /* ========== 操作 ========== */
 
+let bumpN = null;        // 数量刚变化的菜，渲染时数字跳一下
+let lastSum = null;      // 上次底栏小计，变化时数字跳一下
+
 function addItem(n) {
+  bumpN = n;
   const item = itemsByNumber.get(n);
   const lines = cart.filter((l) => l.n === n);
   if (lines.length) lines[lines.length - 1].qty++;
@@ -583,6 +589,7 @@ function addItem(n) {
 }
 
 function removeItem(n) {
+  bumpN = n;
   const lines = cart.filter((l) => l.n === n);
   if (!lines.length) return;
   decrement(lines[lines.length - 1]);
