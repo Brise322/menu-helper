@@ -8,7 +8,7 @@ const TEXT = {
     search: "搜索菜名或编号", items: "项", cats: "类", noResult: "没有找到",
     selected: "已选", none: "还没选菜", total: "小计", incomplete: "部分价格未知，合计不完整",
     card: "生成卡片", showWaiter: "给服务员看", back: "返回修改", close: "返回",
-    placedBtn: "服务员已记下", placedLine: (n, sum) => `已下单 ${n} 项 · ${sum}`, bill: "结账卡片",
+    placedBtn: "服务员已记下", placedLine: (n, sum) => `已下单 ${n} 项 · ${sum}`, bill: "结账卡片", clear: "清空", clearConfirm: "确认清空",
     portion: (i) => `第 ${i} 份`, split: "+ 另一份不同要求",
     addEnglish: "We'd like to add these, please.",
     mustTry: "必尝", loadingMore: "正在整理…", choices: "可选", needs: "需选", requestsBtn: "额外需求", picked: "你勾选的菜品有：", ordered: "已点的菜品：", priceNote: "金额仅供参考，具体以菜单和账单为准",
@@ -18,7 +18,7 @@ const TEXT = {
     search: "Search name or number", items: "items", cats: "categories", noResult: "No match",
     selected: "Selected", none: "Nothing selected", total: "Subtotal", incomplete: "Some prices unknown; total incomplete",
     card: "Waiter card", showWaiter: "Show the waiter", back: "Edit", close: "Back",
-    placedBtn: "Waiter has it", placedLine: (n, sum) => `Ordered ${n} · ${sum}`, bill: "Bill card",
+    placedBtn: "Waiter has it", placedLine: (n, sum) => `Ordered ${n} · ${sum}`, bill: "Bill card", clear: "Clear", clearConfirm: "Clear all?",
     portion: (i) => `Portion ${i}`, split: "+ Another with different requests",
     addEnglish: "We'd like to add these, please.",
     mustTry: "Must-try", loadingMore: "Loading…", choices: "Options", needs: "Choose", requestsBtn: "Requests", picked: "Your picks:", ordered: "Ordered:", priceNote: "Amounts are estimates; the menu and bill prevail.",
@@ -28,7 +28,7 @@ const TEXT = {
     search: "料理名・番号で検索", items: "品", cats: "カテゴリ", noResult: "見つかりません",
     selected: "選択中", none: "まだ選んでいません", total: "小計", incomplete: "価格不明あり、合計は概算",
     card: "注文カード", showWaiter: "店員さんに見せる", back: "戻って修正", close: "戻る",
-    placedBtn: "店員さんに伝えた", placedLine: (n, sum) => `注文済み ${n} 品 · ${sum}`, bill: "会計カード",
+    placedBtn: "店員さんに伝えた", placedLine: (n, sum) => `注文済み ${n} 品 · ${sum}`, bill: "会計カード", clear: "クリア", clearConfirm: "本当にクリア",
     portion: (i) => `${i} つ目`, split: "+ 別の要望でもう一つ",
     addEnglish: "We'd like to add these, please.",
     mustTry: "名物", loadingMore: "整理中…", choices: "選べる", needs: "要選択", requestsBtn: "リクエスト", picked: "選んだ料理：", ordered: "注文済みの料理：", priceNote: "金額は目安です。メニューと会計を優先してください。",
@@ -38,7 +38,7 @@ const TEXT = {
     search: "메뉴명 또는 번호 검색", items: "개", cats: "분류", noResult: "결과 없음",
     selected: "선택함", none: "아직 선택하지 않았어요", total: "소계", incomplete: "가격 미확인 항목 있음",
     card: "주문 카드", showWaiter: "직원에게 보여주기", back: "수정", close: "뒤로",
-    placedBtn: "직원이 받아 적음", placedLine: (n, sum) => `주문 ${n}개 · ${sum}`, bill: "계산 카드",
+    placedBtn: "직원이 받아 적음", placedLine: (n, sum) => `주문 ${n}개 · ${sum}`, bill: "계산 카드", clear: "비우기", clearConfirm: "정말 비우기",
     portion: (i) => `${i}번째`, split: "+ 다른 요청으로 하나 더",
     addEnglish: "We'd like to add these, please.",
     mustTry: "꼭 먹어볼 것", loadingMore: "정리 중…", choices: "선택 가능", needs: "필수 선택", requestsBtn: "요청사항", picked: "선택한 메뉴:", ordered: "주문한 메뉴:", priceNote: "금액은 참고용이며 메뉴판과 계산서가 기준입니다.",
@@ -512,6 +512,10 @@ function renderBar() {
     : `<span style="color:var(--muted)">${T.none}</span>`;
   $("cardBtn").textContent = T.card;
   $("cardBtn").disabled = !t.count;
+  const clear = $("clearBtn");
+  clear.classList.toggle("hidden", !cart.length && !placed.length);
+  clear.classList.toggle("armed", clearArmed);
+  clear.innerHTML = `${TRASH_ICON}<span>${clearArmed ? T.clearConfirm : T.clear}</span>`;
 }
 
 /** 卡片页：上半部分给服务员（当地语言），下半部分给用户确认 */
@@ -655,6 +659,31 @@ function markPlaced() {
   setFullscreen(false);
 }
 
+/** 清空按钮：第一次点进入确认状态，3 秒内再点才清空 */
+const TRASH_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>`;
+let clearArmed = false;
+let clearTimer = null;
+function pressClear() {
+  clearTimeout(clearTimer);
+  if (clearArmed) { clearArmed = false; resetOrder(); return; }
+  clearArmed = true;
+  renderBar();
+  clearTimer = setTimeout(() => { clearArmed = false; renderBar(); }, 3000);
+}
+
+/** 清空已选和已下单，回到未点菜状态 */
+function resetOrder() {
+  cart = []; placed = []; round = 0; tab = 0;
+  expanded.clear();
+  query = ""; $("search").value = "";
+  view = "menu";
+  saveState();
+  render();
+  $("list").scrollTop = 0;
+  syncOrderToModel();
+  setFullscreen(false);
+}
+
 /* ========== 事件 ========== */
 
 document.addEventListener("click", (event) => {
@@ -690,6 +719,7 @@ document.addEventListener("click", (event) => {
   else if (el.id === "billBtn") openCard("bill");
   else if (d.act === "back") backToMenu();
   else if (d.act === "placed") markPlaced();
+  else if (el.id === "clearBtn") pressClear();
 });
 
 $("search").addEventListener("input", (event) => {
